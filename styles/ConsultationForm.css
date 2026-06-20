@@ -1,0 +1,64 @@
+.doctor-card {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+.doctor-card h2 {
+  margin-bottom: 15px;
+}
+
+.patient-info {
+  background: #f8fafc;
+  padding: 12px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+}
+
+.patient-info p {
+  margin-bottom: 5px;
+}
+
+.doctor-card input,
+.doctor-card textarea {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 12px;
+
+  border: 1px solid #dbe3ec;
+  border-radius: 8px;
+
+  transition: all 0.3s ease;
+}
+
+.doctor-card input:focus,
+.doctor-card textarea:focus {
+  outline: none;
+  border-color: #2563eb;
+
+  box-shadow: 0 0 0 3px
+    rgba(37, 99, 235, 0.15);
+}
+
+.doctor-card textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.save-btn {
+  width: 100%;
+  padding: 12px;
+
+  background: #2563eb;
+  color: white;
+
+  border: none;
+  border-radius: 8px;
+
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.save-btn:hover {
+  background: #1d4ed8;
+}

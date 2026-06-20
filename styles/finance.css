@@ -1,0 +1,324 @@
+.finance-page{
+  padding:20px;
+}
+
+.subtitle{
+  color:#64748b;
+  margin-bottom:20px;
+}
+
+/* STATS (LAB STYLE) */
+.finance-stats{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:20px;
+  margin-bottom:20px;
+}
+
+.finance-stat-card{
+  background:white;
+  padding:20px;
+  border-radius:12px;
+  box-shadow:0 2px 10px rgba(0,0,0,.05);
+}
+
+.finance-stat-card h4{
+  color:#64748b;
+}
+
+.finance-stat-card h2{
+  color:#2563eb;
+  margin-top:10px;
+}
+
+.debt h2{
+  color:#dc2626;
+}
+
+/* GRID LIKE LAB */
+.finance-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:20px;
+  margin-bottom: 30px;
+}
+
+/* CARD STYLE */
+.finance-card{
+  background:white;
+  padding:20px;
+  border-radius:12px;
+  box-shadow:0 2px 10px rgba(0,0,0,.05);
+}
+
+.finance-card h2{
+  margin-bottom:15px;
+}
+
+/* FORM INPUTS */
+.finance-card input,
+.finance-card select{
+  width:100%;
+  padding:12px;
+  margin-bottom:12px;
+  border:1px solid #dbe3ec;
+  border-radius:8px;
+}
+
+.finance-card input:focus,
+.finance-card select:focus{
+  outline:none;
+  border-color:#2563eb;
+  box-shadow:0 0 0 3px rgba(37,99,235,.15);
+}
+
+/* PAYMENT ITEM (LAB STYLE) */
+.payment-item{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:15px;
+  border:1px solid #e5e7eb;
+  border-radius:10px;
+  margin-bottom:12px;
+}
+
+/* BUTTONS */
+.pay-btn{
+  background:#2563eb;
+  color:white;
+  border:none;
+  padding:10px 16px;
+  border-radius:8px;
+}
+
+.collect-btn{
+  background:#dc2626;
+  color:white;
+  border:none;
+  padding:10px 16px;
+  border-radius:8px;
+}
+
+/* HISTORY */
+.history-item{
+  padding:15px;
+  border:1px solid #e5e7eb;
+  border-radius:10px;
+  margin-bottom:12px;
+}
+
+/* MODAL */
+.modal-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.4);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.modal{
+  background:white;
+  padding:20px;
+  border-radius:12px;
+  width:400px;
+}
+
+.modal-actions{
+  display:flex;
+  gap:10px;
+  margin-top:10px;
+}
+/* =========================
+   MODERN FINANCE MODAL UI
+========================= */
+
+.finance-modal-card{
+  background:white;
+  width:95%;
+  max-width:520px;
+  border-radius:14px;
+  padding:22px;
+  box-shadow:0 15px 40px rgba(0,0,0,.2);
+  animation:pop .2s ease;
+}
+
+@keyframes pop{
+  from{transform:scale(.9);opacity:0;}
+  to{transform:scale(1);opacity:1;}
+}
+
+/* HEADER */
+.finance-modal-card h2{
+  margin-bottom:15px;
+  color:#0f172a;
+}
+
+/* SUMMARY */
+.modal-summary{
+  display:flex;
+  justify-content:space-between;
+  background:#f8fafc;
+  padding:12px;
+  border-radius:10px;
+  margin-bottom:15px;
+}
+
+.modal-summary h3{
+  margin:0;
+  color:#2563eb;
+}
+
+.receipt-box{
+  text-align:right;
+}
+
+.receipt-box h4{
+  margin:0;
+  color:#0f172a;
+}
+
+/* BREAKDOWN */
+.modal-breakdown{
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:10px;
+  margin-bottom:15px;
+}
+
+.modal-breakdown div{
+  background:#fff;
+  border:1px solid #e5e7eb;
+  padding:10px;
+  border-radius:10px;
+  text-align:center;
+}
+
+.modal-breakdown span{
+  font-size:12px;
+  color:#64748b;
+}
+
+.modal-breakdown h3{
+  margin-top:5px;
+  font-size:16px;
+}
+
+.remaining-box{
+  border:1px solid #dc2626 !important;
+  background:#fff5f5;
+}
+
+/* INPUT */
+.modal-input-group{
+  margin-top:10px;
+  margin-bottom:15px;
+}
+
+.modal-input-group label{
+  font-size:13px;
+  color:#475569;
+}
+
+.modal-input-group input{
+  width:100%;
+  padding:12px;
+  margin-top:6px;
+  border-radius:8px;
+  border:1px solid #dbe3ec;
+}
+
+.modal-input-group input:focus{
+  outline:none;
+  border-color:#2563eb;
+  box-shadow:0 0 0 3px rgba(37,99,235,.15);
+}
+
+/* BUTTONS */
+.confirm-btn{
+  flex:1;
+  background:#16a34a;
+  color:white;
+  border:none;
+  padding:12px;
+  border-radius:8px;
+}
+
+.cancel-btn{
+  flex:1;
+  background:#dc2626;
+  color:white;
+  border:none;
+  padding:12px;
+  border-radius:8px;
+}
+/* =========================
+   PAYMENT ITEM IMPROVED LAYOUT
+========================= */
+
+.payment-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 15px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  transition: 0.2s ease;
+}
+
+.payment-item:hover {
+  box-shadow: 0 4px 12px rgba(0,0,0,.06);
+  transform: translateY(-1px);
+}
+
+/* TEXT SECTION */
+.payment-item h4 {
+  margin: 0;
+  color: #0f172a;
+}
+
+.payment-item p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+/* =========================
+   INPUT STYLING (BETTER SPACING)
+========================= */
+
+.pay-input {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #dbe3ec;
+  transition: 0.3s ease;
+  margin-top: 5px;
+}
+
+.pay-input:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37,99,235,.15);
+}
+
+/* =========================
+   BUTTON SPACING FIX
+========================= */
+
+.collect-btn {
+  background: #dc2626;
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 10px;
+  margin-top: 5px; /* 👈 THIS CREATES SPACE */
+  transition: 0.3s ease;
+  cursor: pointer;
+}
+
+.collect-btn:hover {
+  background: #b91c1c;
+}

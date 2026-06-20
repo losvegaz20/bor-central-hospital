@@ -1,0 +1,53 @@
+.admin-page {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #0f172a;
+    padding: 20px;
+  }
+  
+  .admin-card {
+    width: 100%;
+    max-width: 500px;
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+  }
+  
+  .admin-card h1 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #2563eb;
+  }
+  
+  .admin-card input,
+  .admin-card select {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+  }
+  
+  .admin-card button {
+    width: 100%;
+    padding: 12px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  
+  .admin-card button:hover {
+    background: #1d4ed8;
+  }
+  
+  .msg {
+    margin-top: 15px;
+    text-align: center;
+    font-weight: bold;
+  }

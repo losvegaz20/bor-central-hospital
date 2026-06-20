@@ -1,0 +1,41 @@
+.consultation-history {
+  margin-top: 20px;
+
+  background: white;
+  padding: 20px;
+
+  border-radius: 12px;
+}
+
+.consultation-history h2 {
+  margin-bottom: 15px;
+}
+
+.history-item {
+  padding: 15px;
+
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+
+  margin-bottom: 12px;
+}
+
+.history-item h4 {
+  margin-bottom: 6px;
+}
+
+.history-item p {
+  margin-bottom: 5px;
+}
+
+.history-date {
+  color: #64748b;
+  font-size: 13px;
+}
+.consultation-history {
+  margin-top: 25px;
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}

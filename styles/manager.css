@@ -1,0 +1,233 @@
+.manager-page {
+  padding: 20px;
+}
+
+/* subtitle */
+.subtitle {
+  color: #64748b;
+  margin-bottom: 20px;
+}
+
+/* SEARCH (matched patient style) */
+.manager-search {
+  margin-bottom: 20px;
+}
+
+.manager-search input {
+  width: 100%;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid #dbe3ec;
+  background: white;
+  transition: all 0.3s ease;
+}
+
+.manager-search input:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+/* STATS GRID */
+.manager-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+/* STAT CARD (matched patient-stat-card style) */
+.manager-card {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+  transition: 0.3s;
+}
+
+.manager-card:hover {
+  transform: translateY(-2px);
+}
+
+.manager-card h4 {
+  color: #64748b;
+}
+
+.manager-card h2 {
+  margin-top: 10px;
+  color: #2563eb;
+}
+
+/* SECTION CARD (same as patient system feel) */
+.section-card {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+}
+
+.section-card h2 {
+  margin-bottom: 15px;
+}
+
+/* LISTS */
+.activity-list,
+.alerts-list,
+.notice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ITEMS */
+.activity-item {
+  padding: 12px;
+  background: #f8fafc;
+  border-radius: 8px;
+}
+
+.alert-item {
+  background: #fef2f2;
+  color: #dc2626;
+  padding: 12px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.notice-item {
+  background: #eff6ff;
+  color: #1d4ed8;
+  padding: 12px;
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+/* TABLE */
+.table-wrapper {
+  overflow-x: auto;
+}
+
+.manager-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-radius: 12px;
+  overflow: hidden;
+  background: white;
+}
+
+.manager-table thead {
+  background: #f8fafc;
+}
+
+.manager-table th {
+  text-align: left;
+  color: #475569;
+  font-weight: 600;
+  padding: 14px;
+}
+
+.manager-table td {
+  padding: 14px;
+  border-bottom: 1px solid #eee;
+}
+
+.manager-table tr:hover {
+  background: #f8fafc;
+}
+
+/* STOCK */
+.stock-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 15px;
+}
+
+.stock-card {
+  background: #f8fafc;
+  padding: 15px;
+  border-radius: 10px;
+  transition: 0.3s;
+}
+
+.stock-card:hover {
+  transform: translateY(-2px);
+}
+
+.stock-card h3 {
+  color: #dc2626;
+  margin-bottom: 8px;
+}
+
+/* DEPARTMENTS + ANALYTICS */
+.department-grid,
+.analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 15px;
+}
+
+.department-card,
+.analytics-card {
+  background: #f8fafc;
+  padding: 20px;
+  border-radius: 12px;
+  text-align: center;
+  transition: 0.3s;
+}
+
+.department-card:hover,
+.analytics-card:hover {
+  transform: translateY(-2px);
+}
+
+.department-card h3,
+.analytics-card h4 {
+  color: #64748b;
+}
+
+.department-card h2,
+.analytics-card h2 {
+  color: #2563eb;
+  margin: 10px 0;
+}
+
+/* REPORT BUTTONS (same as patient buttons feel) */
+.report-buttons {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.report-buttons button {
+  border: none;
+  background: #2563eb;
+  color: white;
+  padding: 12px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.report-buttons button:hover {
+  background: #1d4ed8;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .manager-page {
+    padding: 15px;
+  }
+
+  .manager-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .report-buttons {
+    flex-direction: column;
+  }
+
+  .report-buttons button {
+    width: 100%;
+  }
+}
