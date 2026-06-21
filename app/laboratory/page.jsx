@@ -4,14 +4,17 @@ import { useState, useEffect } from "react";
 import Sidebar from "../../components/layout/Sidebar";
 import Navbar from "../../components/layout/Navbar";
 import "../../styles/laboratory.css";
+
 import { db } from "../../lib/firebase";
 import {
   collection,
-  getDocs,
+  onSnapshot,
   addDoc,
   updateDoc,
   doc,
   serverTimestamp,
+  query,
+  where,
 } from "firebase/firestore";
 
 export default function LaboratoryPage() {
@@ -19,35 +22,34 @@ export default function LaboratoryPage() {
   const [patients, setPatients] = useState([]);
   const [selectedPatient, setSelectedPatient] = useState(null);
   const [result, setResult] = useState("");
+  const [loading, setLoading] = useState(true);
 
   // =========================
-  // LOAD LAB PAYMENTS
+  // REALTIME LAB PAYMENTS
   // =========================
   useEffect(() => {
-    const loadLabPayments = async () => {
-      try {
-        const snap = await getDocs(collection(db, "labPayments"));
-        const data = snap.docs.map((d) => ({
-          id: d.id,
-          ...d.data(),
+    const q = query(collection(db, "labPayments"));
+
+    const unsub = onSnapshot(q, (snapshot) => {
+      const data = snapshot.docs.map((d) => ({
+        id: d.id,
+        ...d.data(),
+      }));
+
+      const pendingTests = data
+        .filter((p) => p.status === "Paid" || p.status === "Partial")
+        .map((p) => ({
+          paymentId: p.id,
+          name: p.patientName || "Unknown",
+          test: p.test || "Unknown Test",
+          priority: p.remainingAmount > 0 ? "Urgent" : "Normal",
         }));
 
-        const pendingTests = data
-          .filter((p) => p.status === "Paid" || p.status === "Partial")
-          .map((p) => ({
-            paymentId: p.id,
-            name: p.patientName || "Unknown",
-            test: p.test || "Unknown Test",
-            priority: p.remainingAmount > 0 ? "Urgent" : "Normal",
-          }));
+      setPatients(pendingTests);
+      setLoading(false);
+    });
 
-        setPatients(pendingTests);
-      } catch (error) {
-        console.error("Failed loading labPayments:", error);
-      }
-    };
-
-    loadLabPayments();
+    return () => unsub();
   }, []);
 
   // =========================
@@ -57,13 +59,9 @@ export default function LaboratoryPage() {
     if (!selectedPatient || !result.trim()) return;
 
     try {
-      // Safety check
-      if (!selectedPatient.paymentId) {
-        console.error("Missing paymentId");
-        return;
-      }
+      if (!selectedPatient.paymentId) return;
 
-      // 1. Save to labtests collection
+      // 1. Save lab result
       await addDoc(collection(db, "labtests"), {
         patientName: selectedPatient.name,
         test: selectedPatient.test,
@@ -72,13 +70,13 @@ export default function LaboratoryPage() {
         createdAt: serverTimestamp(),
       });
 
-      // 2. Update labPayments -> Ready
+      // 2. Update payment status
       await updateDoc(doc(db, "labPayments", selectedPatient.paymentId), {
         status: "Ready",
         labResult: result,
       });
 
-      // 3. Move to completed UI
+      // 3. Add to local UI history
       setCompletedTests((prev) => [
         {
           id: selectedPatient.paymentId,
@@ -90,7 +88,7 @@ export default function LaboratoryPage() {
         ...prev,
       ]);
 
-      // 4. Remove from pending list
+      // 4. Remove from current list
       setPatients((prev) =>
         prev.filter((p) => p.paymentId !== selectedPatient.paymentId)
       );
@@ -110,6 +108,7 @@ export default function LaboratoryPage() {
         <Navbar title="Laboratory" />
 
         <div className="lab-page">
+
           {/* STATS */}
           <div className="lab-stats">
             <div className="lab-stat-card">
@@ -129,11 +128,14 @@ export default function LaboratoryPage() {
           </div>
 
           <div className="lab-grid">
-            {/* PENDING LIST */}
+
+            {/* LEFT: PENDING */}
             <div className="lab-card">
               <h2>Pending Laboratory Tests</h2>
 
-              {patients.length === 0 ? (
+              {loading ? (
+                <p>Loading...</p>
+              ) : patients.length === 0 ? (
                 <p>No pending tests</p>
               ) : (
                 patients.map((patient) => (
@@ -141,9 +143,12 @@ export default function LaboratoryPage() {
                     <div>
                       <h4>{patient.name}</h4>
                       <p>{patient.test}</p>
+
                       <span
                         className={
-                          patient.priority === "Urgent" ? "urgent" : "normal"
+                          patient.priority === "Urgent"
+                            ? "urgent"
+                            : "normal"
                         }
                       >
                         {patient.priority}
@@ -164,7 +169,7 @@ export default function LaboratoryPage() {
               )}
             </div>
 
-            {/* PROCESSING */}
+            {/* RIGHT: PROCESS */}
             <div className="lab-card">
               <h2>Test Processing</h2>
 
@@ -181,12 +186,16 @@ export default function LaboratoryPage() {
                     onChange={(e) => setResult(e.target.value)}
                   />
 
-                  <button className="submit-btn" onClick={completeTest}>
+                  <button
+                    className="submit-btn"
+                    onClick={completeTest}
+                  >
                     Submit Result
                   </button>
                 </>
               )}
             </div>
+
           </div>
 
           {/* HISTORY */}
@@ -206,6 +215,7 @@ export default function LaboratoryPage() {
               ))
             )}
           </div>
+
         </div>
       </div>
     </div>

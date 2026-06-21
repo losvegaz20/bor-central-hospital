@@ -62,3 +62,60 @@
 .save-btn:hover {
   background: #1d4ed8;
 }
+.lab-section {
+  margin-top: 15px;
+}
+
+.lab-section h4 {
+  margin-bottom: 10px;
+}
+
+/* each row */
+.lab-checkbox-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 6px 8px;
+  border-radius: 6px;
+
+  cursor: pointer;
+}
+
+/* optional hover effect */
+.lab-checkbox-item:hover {
+  background: #f3f6ff;
+}
+
+/* checkbox size */
+.lab-checkbox-item input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+}
+.pill-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.lab-pill {
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1px solid #dbe3ec;
+  background: white;
+  cursor: pointer;
+  transition: 0.2s ease;
+  font-size: 14px;
+}
+
+.lab-pill:hover {
+  transform: scale(1.05);
+  border-color: #2563eb;
+}
+
+.lab-pill.active {
+  background: #2563eb;
+  color: white;
+  border-color: #2563eb;
+}

@@ -11,14 +11,18 @@ export default function PatientForm({ setPatients }) {
   const [address, setAddress] = useState("");
   const [loading, setLoading] = useState(false);
 
+  // NEW: success message state
+  const [successMessage, setSuccessMessage] = useState("");
+
   const handleSubmit = async () => {
     if (!name || !age || !phone) {
-      alert("Please fill all required fields");
+      setSuccessMessage("Please fill all required fields");
       return;
     }
 
     try {
       setLoading(true);
+      setSuccessMessage("");
 
       const newPatient = {
         name,
@@ -27,13 +31,10 @@ export default function PatientForm({ setPatients }) {
         phone,
         address,
       };
-      
+
       const newPatientFromDb = await addPatient(newPatient);
-      
-      setPatients((prev) => [
-        newPatientFromDb,
-        ...prev,
-      ]);
+
+      setPatients((prev) => [newPatientFromDb, ...prev]);
 
       setName("");
       setAge("");
@@ -41,10 +42,22 @@ export default function PatientForm({ setPatients }) {
       setPhone("");
       setAddress("");
 
-      alert("Patient registered successfully");
+      // ✅ SUCCESS MESSAGE (no alert anymore)
+      setSuccessMessage("Patient registered successfully");
+
+      // auto-hide message after 3 seconds
+      setTimeout(() => {
+        setSuccessMessage("");
+      }, 3000);
+
     } catch (error) {
       console.error(error);
-      alert("Failed to save patient");
+      setSuccessMessage("Failed to save patient");
+
+      setTimeout(() => {
+        setSuccessMessage("");
+      }, 3000);
+
     } finally {
       setLoading(false);
     }
@@ -90,6 +103,13 @@ export default function PatientForm({ setPatients }) {
       <button onClick={handleSubmit} disabled={loading}>
         {loading ? "Saving..." : "Add Patient"}
       </button>
+
+      {/* ✅ SUCCESS MESSAGE BELOW FORM */}
+      {successMessage && (
+        <p className="form-message">
+          {successMessage}
+        </p>
+      )}
     </div>
   );
 }

@@ -16,11 +16,13 @@ import {
 
 export default function FinancePage() {
   const [pendingPayments, setPendingPayments] = useState([]);
+  const [loading, setLoading] = useState(true);
+
   const [search, setSearch] = useState("");
   const [amountPaidMap, setAmountPaidMap] = useState({});
 
   // =========================
-  // LOAD ONLY PENDING PAYMENTS
+  // REALTIME FIRESTORE LISTENER
   // =========================
   useEffect(() => {
     const q = query(
@@ -45,9 +47,11 @@ export default function FinancePage() {
           );
 
         setPendingPayments(data);
+        setLoading(false);
       },
       (error) => {
         console.error("Failed loading treatments:", error);
+        setLoading(false);
       }
     );
 
@@ -55,7 +59,7 @@ export default function FinancePage() {
   }, []);
 
   // =========================
-  // HANDLE INPUT
+  // INPUT HANDLER
   // =========================
   const handleChange = (id, value) => {
     setAmountPaidMap((prev) => ({
@@ -110,7 +114,7 @@ export default function FinancePage() {
   const pendingCount = pendingPayments.length;
 
   const filtered = pendingPayments.filter((t) =>
-    `${t.patientName} ${t.treatmentCost}`
+    `${t.patientName} ${t.treatmentCost} ${t.prescription}`
       .toLowerCase()
       .includes(search.toLowerCase())
   );
@@ -120,9 +124,10 @@ export default function FinancePage() {
       <h1>Finance Management</h1>
       <p className="subtitle">Manage hospital revenue and payments</p>
 
+      {/* STATS */}
       <div className="finance-stats">
         <div className="finance-stat-card">
-          <h4>Total Revenue</h4>
+          <h4>Total Revenue (Pending)</h4>
           <h2>SSP {revenue.toLocaleString()}</h2>
         </div>
 
@@ -132,8 +137,10 @@ export default function FinancePage() {
         </div>
       </div>
 
+      {/* MAIN GRID */}
       <div className="finance-grid">
 
+        {/* LEFT: PAYMENTS */}
         <div className="finance-card">
           <h2>Pending Payments</h2>
 
@@ -144,7 +151,9 @@ export default function FinancePage() {
             onChange={(e) => setSearch(e.target.value)}
           />
 
-          {filtered.length === 0 ? (
+          {loading ? (
+            <p>Loading payments...</p>
+          ) : filtered.length === 0 ? (
             <p>No pending payments</p>
           ) : (
             filtered.map((t) => (
@@ -182,6 +191,7 @@ export default function FinancePage() {
           )}
         </div>
 
+        {/* RIGHT: INFO */}
         <div className="finance-card">
           <h2>Transactions</h2>
           <p>No manual transactions available</p>

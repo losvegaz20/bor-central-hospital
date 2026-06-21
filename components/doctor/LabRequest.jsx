@@ -23,6 +23,9 @@ export default function LabRequest() {
   const [prescription, setPrescription] = useState("");
   const [doctorNotes, setDoctorNotes] = useState("");
 
+  // ✅ NEW: success message state
+  const [successMessage, setSuccessMessage] = useState("");
+
   useEffect(() => {
     const readyTestsQuery = query(
       collection(db, "labtests"),
@@ -53,12 +56,13 @@ export default function LabRequest() {
     if (!selectedPatient) return;
 
     if (!prescription.trim()) {
-      alert("Please enter a prescription.");
+      setSuccessMessage("Please enter a prescription");
+
+      setTimeout(() => setSuccessMessage(""), 3000);
       return;
     }
 
     try {
-      // Save treatment record
       await addDoc(collection(db, "treatment"), {
         patientName: selectedPatient.patientName,
         test: selectedPatient.test,
@@ -69,7 +73,6 @@ export default function LabRequest() {
         createdAt: serverTimestamp(),
       });
 
-      // Update lab test status to Completed
       await updateDoc(
         doc(db, "labtests", selectedPatient.id),
         {
@@ -77,28 +80,43 @@ export default function LabRequest() {
         }
       );
 
-      // Clear form
       setSelectedPatient(null);
       setPrescription("");
       setDoctorNotes("");
 
-      alert("Treatment saved successfully.");
+      // ✅ SUCCESS MESSAGE (no alert)
+      setSuccessMessage("Treatment saved successfully");
+
+      setTimeout(() => {
+        setSuccessMessage("");
+      }, 3000);
+
     } catch (error) {
       console.error("Failed saving treatment:", error);
-      alert("Failed saving treatment.");
+
+      setSuccessMessage("Failed to save treatment");
+
+      setTimeout(() => {
+        setSuccessMessage("");
+      }, 3000);
     }
   };
 
   return (
     <div className="lab-request-container">
+
+      {/* ✅ SUCCESS MESSAGE */}
+      {successMessage && (
+        <div className="form-message">
+          {successMessage}
+        </div>
+      )}
+
       {/* LAB TEST RESULTS CARD */}
       <div className="doctor-card">
         <div className="section-header">
           <h2>Lab Test Results</h2>
-
-          <span>
-            Total: {labTests.length}
-          </span>
+          <span>Total: {labTests.length}</span>
         </div>
 
         {loading ? (
@@ -108,20 +126,11 @@ export default function LabRequest() {
         ) : (
           <div className="queue-list">
             {labTests.map((test) => (
-              <div
-                key={test.id}
-                className="queue-item"
-              >
+              <div key={test.id} className="queue-item">
                 <div>
                   <h4>{test.patientName}</h4>
-
-                  <p>
-                    Test: {test.test}
-                  </p>
-
-                  <p>
-                    Notes: {test.notes}
-                  </p>
+                  <p>Test: {test.test}</p>
+                  <p>Notes: {test.notes}</p>
                 </div>
 
                 <button
@@ -130,6 +139,7 @@ export default function LabRequest() {
                     setSelectedPatient(test);
                     setPrescription("");
                     setDoctorNotes("");
+                    setSuccessMessage("");
                   }}
                 >
                   Open Case
@@ -148,52 +158,28 @@ export default function LabRequest() {
           <p>Select a patient to open case.</p>
         ) : (
           <>
-            <p>
-              <strong>Patient:</strong>{" "}
-              {selectedPatient.patientName}
-            </p>
-
-            <p>
-              <strong>Test:</strong>{" "}
-              {selectedPatient.test}
-            </p>
-
-            <p>
-              <strong>Lab Result:</strong>{" "}
-              {selectedPatient.notes}
-            </p>
+            <p><strong>Patient:</strong> {selectedPatient.patientName}</p>
+            <p><strong>Test:</strong> {selectedPatient.test}</p>
+            <p><strong>Lab Result:</strong> {selectedPatient.notes}</p>
 
             <div className="lab-input-section">
-              <label>
-                Prescription
-              </label>
-
+              <label>Prescription</label>
               <textarea
                 className="fixed-textarea"
                 value={prescription}
-                onChange={(e) =>
-                  setPrescription(e.target.value)
-                }
+                onChange={(e) => setPrescription(e.target.value)}
                 placeholder="Write prescription..."
               />
 
-              <label>
-                Doctor Notes
-              </label>
-
+              <label>Doctor Notes</label>
               <textarea
                 className="fixed-textarea"
                 value={doctorNotes}
-                onChange={(e) =>
-                  setDoctorNotes(e.target.value)
-                }
+                onChange={(e) => setDoctorNotes(e.target.value)}
                 placeholder="Write additional notes..."
               />
 
-              <button
-                className="submit-btn"
-                onClick={saveTreatment}
-              >
+              <button className="submit-btn" onClick={saveTreatment}>
                 Save
               </button>
             </div>

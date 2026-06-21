@@ -8,30 +8,59 @@ import { collection, addDoc, updateDoc, doc } from "firebase/firestore";
 export default function ConsultationForm({ patient, labResults, onSave }) {
   const [form, setForm] = useState({
     symptoms: "",
-    labrequest: "",
+    labrequest: [],
   });
 
   useEffect(() => {
     setForm({
       symptoms: "",
-      labrequest: "",
+      labrequest: [],
     });
   }, [patient]);
 
   if (!patient) {
     return (
       <div className="doctor-card">
-        <h2> Consultation Form </h2>
-        <p> Select patient </p>
+        <h2>Consultation Form</h2>
+        <p>Select patient</p>
       </div>
     );
   }
 
+  const LAB_TESTS = [
+    "MRDT",
+    "Widal",
+    "Hpylon",
+    "RBS",
+    "Urine Analysis",
+    "Stool Analysis",
+    "Hb Level",
+    "Blood Grouping",
+    "ESR",
+    "RF",
+    "HCV",
+    "HBV/HBsAg",
+    "HCG Test",
+    "ULSS",
+  ];
+
   const patientLab = labResults.find((item) => item.id === patient.id);
+
+  const toggleTest = (test) => {
+    setForm((prev) => {
+      const exists = prev.labrequest.includes(test);
+
+      return {
+        ...prev,
+        labrequest: exists
+          ? prev.labrequest.filter((t) => t !== test)
+          : [...prev.labrequest, test],
+      };
+    });
+  };
 
   const handleSubmit = async () => {
     try {
-      // 1. Save consultation
       await addDoc(collection(db, "consultations"), {
         patientId: patient.id,
         patientName: patient.name,
@@ -39,9 +68,8 @@ export default function ConsultationForm({ patient, labResults, onSave }) {
         labrequest: form.labrequest,
         createdAt: new Date(),
       });
-  
-      // 2. Create lab request automatically (if symptoms exist)
-      if (form.symptoms || form.labrequest) {
+
+      if (form.symptoms || form.labrequest.length > 0) {
         await addDoc(collection(db, "labRequests"), {
           patientId: patient.id,
           patientName: patient.name,
@@ -50,50 +78,42 @@ export default function ConsultationForm({ patient, labResults, onSave }) {
           createdAt: new Date(),
         });
       }
-  
-      // 3. Update patient status in Firebase
+
       await updateDoc(doc(db, "patients", patient.id), {
         status: "Lab Pending",
       });
-  
-      // 4. Call parent (UI update)
+
       onSave({
         patientId: patient.id,
         patientName: patient.name,
         ...form,
       });
-  
-      // 5. Reset form
+
       setForm({
         symptoms: "",
-        labrequest: "",
+        labrequest: [],
       });
-  
     } catch (error) {
       console.error("Consultation save error:", error);
     }
   };
+
   return (
     <div className="doctor-card">
-      <h2> Consultation Form </h2>
+      <h2>Consultation Form</h2>
+
       <div className="patient-info">
-        <p> Patient: {patient.name} </p>
-        <p> ID: {patient.id} </p>
-        <p> Age: {patient.age} </p>
+        <p>Patient: {patient.name}</p>
+        <p>ID: {patient.id}</p>
+        <p>Age: {patient.age}</p>
       </div>
 
       {patientLab && (
         <div className="lab-results">
-          <h3> Laboratory Results </h3>
-          <p>
-            <strong> Test: </strong> {patientLab.test}
-          </p>
-          <p>
-            <strong> Result: </strong> {patientLab.result}
-          </p>
-          <p>
-            <strong> Date: </strong> {patientLab.date}
-          </p>
+          <h3>Laboratory Results</h3>
+          <p><strong>Test:</strong> {patientLab.test}</p>
+          <p><strong>Result:</strong> {patientLab.result}</p>
+          <p><strong>Date:</strong> {patientLab.date}</p>
         </div>
       )}
 
@@ -101,15 +121,33 @@ export default function ConsultationForm({ patient, labResults, onSave }) {
         name="symptoms"
         placeholder="Symptoms"
         value={form.symptoms}
-        onChange={(e) => setForm({ ...form, symptoms: e.target.value })}
+        onChange={(e) =>
+          setForm({ ...form, symptoms: e.target.value })
+        }
       />
-      <input
-        name="labrequest"
-        placeholder="labrequest"
-        value={form.labrequest}
-        onChange={(e) => setForm({ ...form, labrequest: e.target.value })}
-      />
-      
+
+      {/* ================= PILL BUTTONS ================= */}
+      <div className="lab-section">
+        <h4>Lab Requests</h4>
+
+        <div className="pill-container">
+          {LAB_TESTS.map((test) => {
+            const selected = form.labrequest.includes(test);
+
+            return (
+              <button
+                key={test}
+                type="button"
+                onClick={() => toggleTest(test)}
+                className={`lab-pill ${selected ? "active" : ""}`}
+              >
+                {test}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       <button className="save-btn" onClick={handleSubmit}>
         Save Consultation
       </button>

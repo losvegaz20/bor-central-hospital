@@ -10,6 +10,7 @@ import "../../styles/labcashier.css";
 import { db } from "../../lib/firebase";
 import {
   collection,
+  onSnapshot,
   getDocs,
   addDoc,
   updateDoc,
@@ -22,91 +23,87 @@ export default function LabCashierPage() {
   const [loading, setLoading] = useState(true);
 
   const [payments, setPayments] = useState([]);
-
   const [selectedPatient, setSelectedPatient] = useState(null);
-
   const [paidAmount, setPaidAmount] = useState("");
-
   const [labPayments, setLabPayments] = useState([]);
 
+  // =========================
+  // REAL-TIME LAB REQUESTS (FIXED)
+  // =========================
   useEffect(() => {
-    const loadPatients = async () => {
-      try {
-        const [
-          labRequestsSnap,
-          consultationsSnap,
-          labFeeSnap,
-        ] = await Promise.all([
-          getDocs(collection(db, "labRequests")),
-          getDocs(collection(db, "consultations")),
-          getDocs(collection(db, "labfee")),
-        ]);
+    const unsub = onSnapshot(collection(db, "labRequests"), async (snapshot) => {
+      const labRequests = snapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      }));
 
-        const labRequests = labRequestsSnap.docs.map((doc) => ({
-          id: doc.id,
-          ...doc.data(),
-        }));
+      const consultationsSnap = await getDocs(collection(db, "consultations"));
+      const labFeeSnap = await getDocs(collection(db, "labfee"));
 
-        const consultations = consultationsSnap.docs.map((doc) => ({
-          id: doc.id,
-          ...doc.data(),
-        }));
+      const consultations = consultationsSnap.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      }));
 
-        const labFees = labFeeSnap.docs.map((doc) => ({
-          id: doc.id,
-          ...doc.data(),
-        }));
+      const labFees = labFeeSnap.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      }));
 
-        const pendingPatients = labRequests
-          .filter((req) => req.status === "Pending")
-          .map((req) => {
-            const consultation = consultations.find(
-              (c) => c.patientId === req.patientId
-            );
+      const pendingPatients = labRequests
+        .filter((req) => req.status === "Pending")
+        .map((req) => {
+          const consultation = consultations.find(
+            (c) => c.patientId === req.patientId
+          );
 
-            const requestedTest = consultation?.labrequest || "";
+          const requestedTests = consultation?.labrequest || [];
 
+          const tests = Array.isArray(requestedTests)
+            ? requestedTests
+            : [requestedTests];
+
+          const totalAmount = tests.reduce((sum, test) => {
             const fee = labFees.find(
               (f) =>
                 f.name?.trim().toLowerCase() ===
-                requestedTest?.trim().toLowerCase()
+                test?.trim().toLowerCase()
             );
 
-            return {
-              id: req.patientId,
-              labRequestId: req.id,
-              name: req.patientName,
-              status: req.status,
-              test: requestedTest,
-              amount: Number(fee?.price || 0),
-            };
-          });
+            return sum + Number(fee?.price || 0);
+          }, 0);
 
-        setPatients(pendingPatients);
-      } catch (error) {
-        console.error("Failed loading lab payments:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
+          return {
+            id: req.patientId,
+            labRequestId: req.id,
+            name: req.patientName,
+            status: req.status,
+            test: tests,
+            amount: totalAmount,
+          };
+        });
 
-    const loadLabPayments = async () => {
-      try {
-        const snap = await getDocs(collection(db, "labPayments"));
+      setPatients(pendingPatients);
+      setLoading(false);
+    });
 
-        const data = snap.docs.map((doc) => ({
-          id: doc.id,
-          ...doc.data(),
-        }));
+    return () => unsub();
+  }, []);
 
-        setLabPayments(data);
-      } catch (err) {
-        console.error("Failed loading labPayments:", err);
-      }
-    };
+  // =========================
+  // REAL-TIME PAYMENTS
+  // =========================
+  useEffect(() => {
+    const unsub = onSnapshot(collection(db, "labPayments"), (snapshot) => {
+      const data = snapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      }));
 
-    loadPatients();
-    loadLabPayments();
+      setLabPayments(data);
+    });
+
+    return () => unsub();
   }, []);
 
   const remaining = selectedPatient
@@ -150,29 +147,12 @@ export default function LabCashierPage() {
         ...prev,
       ]);
 
-      setPatients((prev) =>
-        prev.filter((p) => p.labRequestId !== selectedPatient.labRequestId)
-      );
-
       setSelectedPatient(null);
       setPaidAmount("");
-
-      // refresh labPayments after payment
-      const snap = await getDocs(collection(db, "labPayments"));
-      const updated = snap.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      }));
-      setLabPayments(updated);
-
     } catch (error) {
       console.error("Payment failed:", error);
     }
   };
-
-  // =========================
-  // 🔥 STATS FROM FIREBASE ONLY
-  // =========================
 
   const revenue = labPayments.reduce(
     (sum, p) => sum + Number(p.paidAmount || 0),
@@ -235,16 +215,20 @@ export default function LabCashierPage() {
               <h2>Pending Lab Payments</h2>
 
               {loading ? (
-                <p>Loading pending payments...</p>
+                <p>Loading...</p>
               ) : patients.length === 0 ? (
-                <p>No pending payments.</p>
+                <p>No pending payments</p>
               ) : (
                 patients.map((patient) => (
                   <div key={patient.labRequestId} className="payment-item">
                     <div>
                       <h4>{patient.name}</h4>
-                      <p>Test: {patient.test}</p>
-                      <p>Status: {patient.status}</p>
+                      <p>
+                        Test:{" "}
+                        {Array.isArray(patient.test)
+                          ? patient.test.join(", ")
+                          : patient.test}
+                      </p>
                       <p>Bill: SSP {patient.amount.toLocaleString()}</p>
                     </div>
 
@@ -270,15 +254,20 @@ export default function LabCashierPage() {
               ) : (
                 <>
                   <p>Patient: {selectedPatient.name}</p>
-                  <p>Test: {selectedPatient.test}</p>
+                  <p>
+                    Test:{" "}
+                    {Array.isArray(selectedPatient.test)
+                      ? selectedPatient.test.join(", ")
+                      : selectedPatient.test}
+                  </p>
                   <p>Bill: SSP {selectedPatient.amount}</p>
 
                   <input
                     className="payment-input"
                     type="number"
                     value={paidAmount}
-                    placeholder="Amount paid"
                     onChange={(e) => setPaidAmount(e.target.value)}
+                    placeholder="Amount paid"
                   />
 
                   <div className="payment-summary">
@@ -288,7 +277,7 @@ export default function LabCashierPage() {
 
                     <div>
                       Remaining:
-                      <span className="remaining"> SSP {remaining}</span>
+                      <span className="remaining">SSP {remaining}</span>
                     </div>
                   </div>
 
@@ -298,32 +287,7 @@ export default function LabCashierPage() {
                 </>
               )}
             </div>
-          </div>
 
-          <div className="lab-card payment-history">
-            <h2>Payment History</h2>
-
-            {payments.map((payment, index) => (
-              <div key={index} className="history-item">
-                <h4>{payment.name}</h4>
-
-                <p>Bill: SSP {payment.amount}</p>
-                <p>Paid: SSP {payment.paid}</p>
-
-                <p>
-                  Remaining:
-                  <span
-                    className={
-                      payment.remaining > 0 ? "debt-text" : "paid-text"
-                    }
-                  >
-                    SSP {payment.remaining}
-                  </span>
-                </p>
-
-                <small>{payment.date}</small>
-              </div>
-            ))}
           </div>
 
         </div>

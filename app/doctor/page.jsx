@@ -8,8 +8,9 @@ import DoctorStats from "../../components/doctor/DoctorStats";
 import PatientQueue from "../../components/doctor/PatientQueue";
 import ConsultationForm from "../../components/doctor/ConsultationForm";
 import ConsultationHistory from "../../components/doctor/ConsultationHistory";
-import { getPatients } from "../../services/patientService";
 
+import { db } from "../../lib/firebase";
+import { collection, onSnapshot } from "firebase/firestore";
 
 import "../../styles/doctor.css";
 
@@ -20,28 +21,23 @@ export default function DoctorPage() {
   const [loading, setLoading] = useState(true);
   const [consultations, setConsultations] = useState([]);
 
+  // ✅ REAL-TIME PATIENTS (FIX APPLIED HERE)
   useEffect(() => {
-    const fetchPatients = async () => {
-      try {
-        const data = await getPatients();
+    const unsub = onSnapshot(collection(db, "patients"), (snapshot) => {
+      const data = snapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+        status: doc.data().status || "Waiting",
+      }));
 
-        // add default status if missing
-        const formatted = data.map((p) => ({
-          ...p,
-          status: p.status || "Waiting",
-        }));
+      setPatients(data);
+      setLoading(false);
+    });
 
-        setPatients(formatted);
-      } catch (error) {
-        console.error("Error loading patients:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchPatients();
+    return () => unsub();
   }, []);
 
+  // Lab results (unchanged)
   useEffect(() => {
     const saved = localStorage.getItem("labResults");
     if (saved) {
@@ -59,12 +55,12 @@ export default function DoctorPage() {
     ]);
 
     setPatients((prev) =>
-  prev.map((p) =>
-    p.id === data.patientId
-      ? { ...p, status: "Completed" }
-      : p
-  )
-);
+      prev.map((p) =>
+        p.id === data.patientId
+          ? { ...p, status: "Completed" }
+          : p
+      )
+    );
 
     setSelectedPatient(null);
   };
@@ -87,6 +83,7 @@ export default function DoctorPage() {
         <Navbar title="Doctor Dashboard" />
 
         <div className="doctor-page">
+
           <DoctorStats
             totalPatients={patients.length}
             waitingPatients={patients.filter((p) => p.status === "Waiting").length}
@@ -95,8 +92,12 @@ export default function DoctorPage() {
           />
 
           <div className="doctor-grid">
+
             <div className="doctor-left">
-              <PatientQueue patients={patients} onSelectPatient={setSelectedPatient} />
+              <PatientQueue
+                patients={patients}
+                onSelectPatient={setSelectedPatient}
+              />
             </div>
 
             <div className="doctor-right">
@@ -108,11 +109,11 @@ export default function DoctorPage() {
 
               <LabRequest />
             </div>
-          
-          
+
           </div>
 
           <ConsultationHistory consultations={consultations} />
+
         </div>
       </div>
     </div>
